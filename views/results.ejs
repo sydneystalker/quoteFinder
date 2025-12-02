@@ -1,39 +1,59 @@
-<%- include("partials/header.ejs") %>   
+<%- include("partials/header.ejs") %>
 
-<h1> Quotes Found </h1>
+<h1 class="mb-4 text-center">Quotes Found</h1>
 
-<% if (quotes.length === 0) { %>
-    <p>No quotes found that match your search criteria.</p>
+<% if (!quotes || quotes.length === 0) { %>
+  <div class="alert alert-warning text-center">
+    No quotes matched your search criteria. Please try a different search.
+  </div>
 <% } else { %>
+  <p class="text-muted mb-4 text-center">
+    Showing <strong><%= quotes.length %></strong> quote<%= quotes.length === 1 ? "" : "s" %>.
+  </p>
 
-    <% for (i of quotes) { %>
-        <%= i.quote %> <br>
-        <em>
-            <a href="#" id="<%= i.authorId %>">
-                <%= i.firstName %> <%= i.lastName %>
-            </a>
-        </em>
-        <br><br>
-    <% } %>
+  <div class="row g-4">
+    <% quotes.forEach(function(q) { %>
+      <div class="col-md-6">
+        <div class="card shadow-sm h-100">
+          <div class="card-body d-flex flex-column">
+            <p class="card-text fst-italic">
+              “<%= q.quote %>”
+            </p>
 
+            <button
+              type="button"
+              class="btn btn-link px-0 mt-auto author-link"
+              data-author-id="<%= q.authorId %>"
+              data-bs-toggle="modal"
+              data-bs-target="#authorModal"
+            >
+              <strong><%= q.firstName %> <%= q.lastName %></strong>
+            </button>
+          </div>
+        </div>
+      </div>
+    <% }); %>
+  </div>
 <% } %>
 
-<!-- Bootstrap Modal -->
-<div class="modal fade" id="authorModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
-  <div class="modal-dialog">
+<div class="modal fade" id="authorModal" tabindex="-1"
+     aria-labelledby="authorModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content">
 
       <div class="modal-header">
-        <h1 class="modal-title fs-5" id="exampleModalLabel">Author Information</h1>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        <h1 class="modal-title fs-5" id="authorModalLabel">Author Information</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"
+                aria-label="Close"></button>
       </div>
 
       <div class="modal-body">
-        <div id="authorInfo"></div>
+        <div id="authorInfo" class="text-center"></div>
       </div>
 
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="button" class="btn btn-secondary"
+                data-bs-dismiss="modal">Close</button>
       </div>
 
     </div>
@@ -41,6 +61,3 @@
 </div>
 
 <%- include("partials/footer.ejs") %>
-<script src="/js/scripts.js"></script>
-</body>
-</html>

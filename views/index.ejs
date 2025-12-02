@@ -1,56 +1,111 @@
-<%- include("partials/header.ejs") %>  
+<%- include("partials/header.ejs") %>
 
-<body>
+<h1 class="mb-4 text-center">Quote Finder</h1>
 
-<h1> Quote Finder </h1>
+<div class="row g-4">
 
-<!-- Search by Keyword -->
-<form action="/searchByKeyword">
-    Keyword: 
-    <input type="text" name="keyword">
-    <button>Search by Keyword</button>
-</form>
+  <!-- Search by Keyword -->
+  <div class="col-md-6">
+    <div class="card shadow-sm h-100">
+      <div class="card-body">
+        <h2 class="h5">Search by Keyword</h2>
+        <p class="text-muted small mb-3">
+          Find quotes containing any word or phrase.
+        </p>
 
-<br>
+        <form action="/searchByKeyword" method="get">
+          <div class="mb-3">
+            <label class="form-label">Keyword</label>
+            <input type="text" name="keyword" class="form-control" required>
+          </div>
+          <button class="btn btn-primary w-100">Search</button>
+        </form>
+      </div>
+    </div>
+  </div>
 
-<!-- Search by Author -->
-<form action="/searchByAuthor">
-    <select name="authorId">
-        <% for (author of authors) { %>
-            <option value="<%= author.authorId %>"> 
-                <%= author.firstName %> <%= author.lastName %>
-            </option>
-        <% } %>
-    </select>
-    <button>Search by Author</button>
-</form>
+  <!-- Search by Author -->
+  <div class="col-md-6">
+    <div class="card shadow-sm h-100">
+      <div class="card-body">
+        <h2 class="h5">Search by Author</h2>
+        <p class="text-muted small mb-3">
+          Select an author to view all their quotes.
+        </p>
 
-<br>
+        <form action="/searchByAuthor" method="get">
+          <div class="mb-3">
+            <label class="form-label">Author</label>
+            <select class="form-select" name="authorId" required>
+              <option value="">-- Choose an author --</option>
+              <% authors.forEach(a => { %>
+                <option value="<%= a.authorId %>">
+                  <%= a.lastName %>, <%= a.firstName %>
+                </option>
+              <% }) %>
+            </select>
+          </div>
+          <button class="btn btn-primary w-100">Search</button>
+        </form>
+      </div>
+    </div>
+  </div>
 
-<!-- Search by Category -->
-<form action="/searchByCategory">
-    <select name="category">
-        <% for (cat of categories) { %>
-            <option value="<%= cat.category %>">
-                <%= cat.category %>
-            </option>
-        <% } %>
-    </select>
-    <button>Search by Category</button>
-</form>
+  <!-- Search by Category -->
+  <div class="col-md-6">
+    <div class="card shadow-sm h-100">
+      <div class="card-body">
+        <h2 class="h5">Search by Category</h2>
+        <p class="text-muted small mb-3">
+          Browse quotes by topic.
+        </p>
 
-<br>
+        <form action="/searchByCategory" method="get">
+          <div class="mb-3">
+            <label class="form-label">Category</label>
+            <select class="form-select" name="category" required>
+              <option value="">-- Choose a category --</option>
+              <% categories.forEach(c => { %>
+                <option value="<%= c.category %>">
+                  <%= c.category %>
+                </option>
+              <% }) %>
+            </select>
+          </div>
+          <button class="btn btn-primary w-100">Search</button>
+        </form>
+      </div>
+    </div>
+  </div>
 
-<!-- Search by Likes -->
-<form action="/searchByLikes">
-    Likes between:
-    <input type="number" name="minLikes" min="0" required>
-    and
-    <input type="number" name="maxLikes" min="0" required>
-    <button>Search by Likes</button>
-</form>
+  <!-- Search by Likes -->
+  <div class="col-md-6">
+    <div class="card shadow-sm h-100">
+      <div class="card-body">
+        <h2 class="h5">Search by Likes</h2>
+        <p class="text-muted small mb-3">
+          Find quotes by popularity (min–max range).
+        </p>
+
+        <form action="/searchByLikes" method="get">
+          <div class="row g-3">
+            <div class="col-6">
+              <label class="form-label">Min Likes</label>
+              <input type="number" name="minLikes" min="0" class="form-control" required>
+            </div>
+
+            <div class="col-6">
+              <label class="form-label">Max Likes</label>
+              <input type="number" name="maxLikes" min="0" class="form-control" required>
+            </div>
+          </div>
+
+          <button class="btn btn-primary w-100 mt-3">Search</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+</div>
 
 <%- include("partials/footer.ejs") %>
-
-</body>
-</html>

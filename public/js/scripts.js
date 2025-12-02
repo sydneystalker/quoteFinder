@@ -1,40 +1,60 @@
-//Event listeners
-let authorLinks = document.querySelectorAll("a");
-for (authorLink of authorLinks) {
-    authorLink.addEventListener("click", getAuthorInfo);
-}
-
 // Helper function to format MySQL dates better
 function formatDate(dateString) {
-    if (!dateString) return "N/A";
-    const date = new Date(dateString);
-    const options = { year: "numeric", month: "long", day: "numeric" };
-    return date.toLocaleDateString("en-US", options);
+  if (!dateString) return "N/A";
+  const date = new Date(dateString);
+  const options = { year: "numeric", month: "long", day: "numeric" };
+  return date.toLocaleDateString("en-US", options);
 }
 
-async function getAuthorInfo() {
-    var myModal = new bootstrap.Modal(document.getElementById('authorModal'));
-    myModal.show();
-    
-    let url = `/api/author/${this.id}`;
-    let response = await fetch(url);
-    let data = await response.json();
+document.addEventListener("DOMContentLoaded", () => {
+  const authorLinks = document.querySelectorAll(".author-link");
+  const authorInfo = document.querySelector("#authorInfo");
 
-    let author = data[0]; 
+  if (!authorLinks.length || !authorInfo) return;
 
-    let authorInfo = document.querySelector("#authorInfo");
+  authorLinks.forEach(link => {
+    link.addEventListener("click", getAuthorInfo);
+  });
 
-    authorInfo.innerHTML = `
-        <h1>${author.firstName} ${author.lastName}</h1>
-        <img src="${author.portrait}" width="200"><br><br>
+  async function getAuthorInfo(event) {
+    event.preventDefault();
 
-        <strong>Date of Birth:</strong> ${formatDate(author.dob)} <br>
-        <strong>Date of Death:</strong> ${formatDate(author.dod)} <br>
-        <strong>Sex:</strong> ${author.sex} <br>
-        <strong>Country:</strong> ${author.country} <br>
-        <strong>Profession:</strong> ${author.profession} <br><br>
+    const authorId = this.dataset.authorId;
+    if (!authorId) return;
 
-        <strong>Biography:</strong> <br>
-        ${author.biography}
-    `;
-}
+    authorInfo.innerHTML =
+      '<p class="text-muted mb-0">Loading author details…</p>';
+
+    try {
+      const response = await fetch(`/api/author/${authorId}`);
+      const data = await response.json();
+
+      if (!data || !data.length) {
+        authorInfo.innerHTML =
+          '<p class="text-danger mb-0">Author not found.</p>';
+        return;
+      }
+
+      const author = data[0];
+
+      authorInfo.innerHTML = `
+        <h1 class="h4 mb-3">${author.firstName} ${author.lastName}</h1>
+        <img src="${author.portrait}" alt="${author.firstName} ${author.lastName}"
+             class="img-fluid rounded mb-3" width="200">
+
+        <p class="mb-1"><strong>Date of Birth:</strong> ${formatDate(author.dob)}</p>
+        <p class="mb-1"><strong>Date of Death:</strong> ${formatDate(author.dod)}</p>
+        <p class="mb-1"><strong>Sex:</strong> ${author.sex}</p>
+        <p class="mb-1"><strong>Country:</strong> ${author.country}</p>
+        <p class="mb-1"><strong>Profession:</strong> ${author.profession}</p>
+
+        <p class="mt-3"><strong>Biography:</strong></p>
+        <p>${author.biography}</p>
+      `;
+    } catch (err) {
+      console.error("Error fetching author:", err);
+      authorInfo.innerHTML =
+        '<p class="text-danger mb-0">Error loading author details.</p>';
+    }
+  }
+});
